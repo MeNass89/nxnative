@@ -1676,6 +1676,11 @@ void front_run(void (*guest)(void)) {
         const char *direct = getenv("DM_PRESENT_UPSCALE_DIRECT");
         if (direct && !strcmp(direct, "1")) g_layer.framebufferOnly = NO; // MetalFX requires shader-readable/writable output; opt-in, set before the first drawable
 
+        const char *count = getenv("DM_DRAWABLE_COUNT");
+        if (count && (!strcmp(count, "2") || !strcmp(count, "3"))) {
+            g_layer.maximumDrawableCount = (NSUInteger)atoi(count);
+            LOG("front end: maximum drawables %lu", (unsigned long)g_layer.maximumDrawableCount);
+        } else if (count && *count) LOG("front end: invalid DM_DRAWABLE_COUNT (expected 2 or 3); keeping the default");
         g_layer.contentsScale = win.backingScaleFactor;
         // Apple's HUD over the game (frame rate, frame and GPU time, memory): front_hud_env turns it on before the first device. The layer's developerHUDProperties
         // stay unset: mode=default forces this layer's HUD on, so the Metal HUD menu's Hide HUD left it on screen

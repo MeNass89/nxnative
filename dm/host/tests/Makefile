@@ -211,6 +211,17 @@ $(B)/t_shared_font: t_shared_font.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | 
 run: $(B)/t_vi_history
 $(B)/t_vi_history: t_vi_history.c ../../gfx/hle_vi.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_vi_history.c
+# Native HDR discovery is opt-in and not a statement of physical display support. Cached environment modes run in separate processes.
+$(B)/t_vi_hdr: t_vi_hdr.c ../../gfx/hle_vi.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_vi_hdr.c
+.PHONY: vi-hdr
+run: vi-hdr
+vi-hdr: $(B)/t_vi_hdr
+	env -u DM_VI_HDR_TRACE -u DM_VI_HDR_PROBE $(B)/t_vi_hdr default
+	DM_VI_HDR_TRACE=1 DM_VI_HDR_PROBE=0 $(B)/t_vi_hdr trace
+	DM_VI_HDR_TRACE=0 DM_VI_HDR_PROBE=1 $(B)/t_vi_hdr probe
+	DM_VI_HDR_TRACE=1 DM_VI_HDR_PROBE=1 $(B)/t_vi_hdr probe
+	DM_VI_HDR_TRACE=2 DM_VI_HDR_PROBE=yes $(B)/t_vi_hdr default
 run: $(B)/t_nv
 $(B)/t_nv: t_nv.c ../../gfx/hle_nv.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_nv.c
